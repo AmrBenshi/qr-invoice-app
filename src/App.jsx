@@ -1,202 +1,141 @@
 import React, { useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 
-function App() {
-  const [invoiceData, setInvoiceData] = useState({
-    vkntckn: "1400654796",
-    avkntckn: "22222222222",
-    senaryo: "EARSIVFATURA",
-    tip: "ISTISNA",
-    tarih: "2026-03-24",
-    no: "BNO2026000000020",
-    ettn: "b4fc529c-5a51-460a-87fa-924fbfc5ecb7",
-    parabirimi: "USD",
-    malhizmettoplam: "182035.26",
-    "kdvmatrah(0)": "182035.26",
-    "hesaplanankdv(0)": "0.00",
-    vergidahil: "182035.26",
-    odenecek: "182035.26",
-  });
+const defaultData = {
+  vkntckn: "1400654796",
+  avkntckn: "22222222222",
+  senaryo: "EARSIVFATURA",
+  tip: "ISTISNA",
+  tarih: "2026-03-24",
+  no: "BNO2026000000020",
+  ettn: "b4fc529c-5a51-460a-87fa-924fbfc5ecb7",
+  parabirimi: "USD",
+  malhizmettoplam: "182035.26",
+  "kdvmatrah(0)": "182035.26",
+  "hesaplanankdv(0)": "0.00",
+  vergidahil: "182035.26",
+  odenecek: "182035.26",
+};
 
-  const handleInputChange = (e) => {
+export default function App() {
+  const [invoiceData, setInvoiceData] = useState(defaultData);
+
+  const handleChange = (e) => {
     const { name, value } = e.target;
-    setInvoiceData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
+    setInvoiceData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Function to handle downloading the Canvas as a PNG image
+  // Formats data exactly like the scanner screenshot (newlines after comma, no spaces)
+  const formatQRData = (data) => {
+    const entries = Object.entries(data).map(
+      ([key, value]) => `"${key}":"${value}"`,
+    );
+    return `{${entries.join(",\n")}}`;
+  };
+
+  const qrString = formatQRData(invoiceData);
+
   const downloadQR = () => {
-    const canvas = document.getElementById("qr-code-canvas");
-    if (canvas) {
-      const pngUrl = canvas.toDataURL("image/png");
-      const downloadLink = document.createElement("a");
-      downloadLink.href = pngUrl;
-      // Names the file dynamically based on the invoice number
-      downloadLink.download = `Invoice_QR_${invoiceData.no}.png`;
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-    }
+    const canvas = document.getElementById("qr-canvas");
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.href = canvas.toDataURL("image/png");
+    link.download = `QR_${invoiceData.no}.png`;
+    link.click();
   };
-
-  const qrString = JSON.stringify(invoiceData, null, 2);
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#f3f4f6",
-        padding: "40px 20px",
-        fontFamily: "system-ui, -apple-system, sans-serif",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1000px",
-          margin: "0 auto",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "24px",
-        }}
-      >
-        {/* Left Column: Data Entry Form */}
-        <div
-          style={{
-            flex: "1 1 500px",
-            backgroundColor: "#ffffff",
-            padding: "32px",
-            borderRadius: "12px",
-            boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-          }}
-        >
-          <h2
-            style={{
-              marginTop: "0",
-              marginBottom: "24px",
-              color: "#111827",
-              fontSize: "24px",
-            }}
-          >
-            Invoice Details
-          </h2>
-          <form
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "16px",
-            }}
-          >
-            {Object.keys(invoiceData).map((key) => (
-              <div
-                key={key}
-                style={{ display: "flex", flexDirection: "column" }}
-              >
-                <label
-                  style={{
-                    fontSize: "13px",
-                    fontWeight: "600",
-                    color: "#4b5563",
-                    marginBottom: "6px",
-                    textTransform: "capitalize",
-                  }}
-                >
-                  {key.replace(/\(.*?\)/g, "")}{" "}
-                  {/* Cleans up labels like kdvmatrah(0) */}
-                </label>
-                <input
-                  type="text"
-                  name={key}
-                  value={invoiceData[key]}
-                  onChange={handleInputChange}
-                  style={{
-                    padding: "10px 12px",
-                    borderRadius: "6px",
-                    border: "1px solid #d1d5db",
-                    fontSize: "14px",
-                    color: "#1f2937",
-                    outline: "none",
-                    transition: "border-color 0.2s",
-                  }}
-                  onFocus={(e) => (e.target.style.borderColor = "#3b82f6")}
-                  onBlur={(e) => (e.target.style.borderColor = "#d1d5db")}
-                />
+    <div style={styles.root}>
+      {/* Background grain */}
+      <div style={styles.grain} />
+
+      <div style={styles.wrapper}>
+        {/* Header */}
+        <header style={styles.header}>
+          <h1 style={styles.title}>Data QR Generator</h1>
+        </header>
+
+        <div style={styles.layout}>
+          {/* LEFT: FORM */}
+          <div style={styles.card}>
+            <div style={styles.formBody}>
+              <div style={styles.grid}>
+                {Object.keys(defaultData).map((key) => (
+                  <Field
+                    key={key}
+                    label={key}
+                    name={key}
+                    value={invoiceData[key]}
+                    onChange={handleChange}
+                    wide={key === "ettn" || key === "no"}
+                  />
+                ))}
               </div>
-            ))}
-          </form>
-        </div>
+            </div>
+          </div>
 
-        {/* Right Column: QR Code & Download */}
-        <div
-          style={{
-            flex: "1 1 300px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "24px",
-          }}
-        >
-          <div
-            style={{
-              backgroundColor: "#ffffff",
-              padding: "32px",
-              borderRadius: "12px",
-              boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <h2
-              style={{
-                marginTop: "0",
-                marginBottom: "24px",
-                color: "#111827",
-                fontSize: "24px",
-              }}
-            >
-              QR Code
-            </h2>
+          {/* RIGHT: QR */}
+          <div style={styles.qrCard}>
+            <div style={styles.qrHeader}>
+              <h2 style={styles.qrTitle}>QR Code</h2>
+              <span style={styles.qrLevel}>Format: Raw JSON</span>
+            </div>
 
-            <div
-              style={{
-                padding: "16px",
-                border: "2px dashed #e5e7eb",
-                borderRadius: "12px",
-                backgroundColor: "#f9fafb",
-                marginBottom: "24px",
-              }}
-            >
+            <div style={styles.qrFrame}>
+              <div
+                style={{
+                  ...styles.qrCorner,
+                  top: -1,
+                  left: -1,
+                  borderWidth: "2px 0 0 2px",
+                }}
+              />
+              <div
+                style={{
+                  ...styles.qrCorner,
+                  top: -1,
+                  right: -1,
+                  borderWidth: "2px 2px 0 0",
+                }}
+              />
+              <div
+                style={{
+                  ...styles.qrCorner,
+                  bottom: -1,
+                  left: -1,
+                  borderWidth: "0 0 2px 2px",
+                }}
+              />
+              <div
+                style={{
+                  ...styles.qrCorner,
+                  bottom: -1,
+                  right: -1,
+                  borderWidth: "0 2px 2px 0",
+                }}
+              />
+
               <QRCodeCanvas
-                id="qr-code-canvas"
+                id="qr-canvas"
                 value={qrString}
                 size={220}
-                level={"L"}
-                includeMargin={true}
+                level="L"
+                includeMargin={false}
+                style={{ display: "block" }}
               />
             </div>
 
             <button
               onClick={downloadQR}
-              style={{
-                backgroundColor: "#2563eb",
-                color: "white",
-                border: "none",
-                padding: "12px 24px",
-                borderRadius: "6px",
-                fontSize: "16px",
-                fontWeight: "600",
-                cursor: "pointer",
-                width: "100%",
-                maxWidth: "220px",
-                boxShadow: "0 2px 4px rgba(37, 99, 235, 0.2)",
-                transition: "background-color 0.2s",
-              }}
-              onMouseOver={(e) => (e.target.style.backgroundColor = "#1d4ed8")}
-              onMouseOut={(e) => (e.target.style.backgroundColor = "#2563eb")}
+              style={styles.downloadBtn}
+              onMouseOver={(e) =>
+                (e.currentTarget.style.transform = "translateY(-1px)")
+              }
+              onMouseOut={(e) =>
+                (e.currentTarget.style.transform = "translateY(0)")
+              }
             >
-              Download QR Code
+              ↓ Download PNG
             </button>
           </div>
         </div>
@@ -205,4 +144,167 @@ function App() {
   );
 }
 
-export default App;
+function Field({ label, name, value, onChange, wide }) {
+  return (
+    <div
+      style={{
+        ...styles.fieldWrap,
+        ...(wide ? styles.fieldWide : {}),
+      }}
+    >
+      <label style={styles.label}>{label}</label>
+      <input
+        name={name}
+        value={value}
+        onChange={onChange}
+        style={styles.input}
+        onFocus={(e) => (e.target.style.borderColor = "#f59e0b")}
+        onBlur={(e) => (e.target.style.borderColor = "#e5e7eb")}
+      />
+    </div>
+  );
+}
+
+const styles = {
+  root: {
+    minHeight: "100vh",
+    backgroundColor: "#fafaf8",
+    fontFamily: "'Georgia', 'Times New Roman', serif",
+    position: "relative",
+    overflow: "hidden",
+    padding: "48px 16px",
+  },
+  grain: {
+    position: "fixed",
+    inset: 0,
+    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E")`,
+    backgroundRepeat: "repeat",
+    backgroundSize: "128px",
+    pointerEvents: "none",
+    zIndex: 0,
+  },
+  wrapper: {
+    maxWidth: "960px",
+    margin: "0 auto",
+    position: "relative",
+    zIndex: 1,
+  },
+  header: {
+    marginBottom: "28px",
+  },
+  title: {
+    margin: 0,
+    fontSize: "22px",
+    fontWeight: "700",
+    color: "#111",
+    letterSpacing: "-0.02em",
+  },
+  layout: {
+    display: "flex",
+    gap: "20px",
+    alignItems: "flex-start",
+    flexWrap: "wrap",
+  },
+  card: {
+    flex: "1 1 500px",
+    backgroundColor: "#fff",
+    borderRadius: "14px",
+    border: "1px solid #e5e7eb",
+    boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+    overflow: "hidden",
+  },
+  formBody: {
+    padding: "24px",
+  },
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: "16px 12px",
+  },
+  fieldWrap: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "5px",
+  },
+  fieldWide: {
+    gridColumn: "1 / -1",
+  },
+  label: {
+    fontSize: "12px",
+    fontWeight: "600",
+    color: "#4b5563",
+    fontFamily: "monospace",
+  },
+  input: {
+    width: "100%",
+    padding: "9px 12px",
+    border: "1px solid #e5e7eb",
+    borderRadius: "7px",
+    fontSize: "13px",
+    color: "#1f2937",
+    outline: "none",
+    fontFamily: "monospace",
+    background: "#fafaf8",
+    boxSizing: "border-box",
+    transition: "border-color 0.15s",
+  },
+  qrCard: {
+    flex: "0 1 280px",
+    backgroundColor: "#fff",
+    borderRadius: "14px",
+    border: "1px solid #e5e7eb",
+    boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+    padding: "24px",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "20px",
+  },
+  qrHeader: {
+    width: "100%",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  qrTitle: {
+    margin: 0,
+    fontSize: "16px",
+    fontWeight: "700",
+    color: "#111",
+  },
+  qrLevel: {
+    fontSize: "10px",
+    color: "#bbb",
+    fontFamily: "monospace",
+  },
+  qrFrame: {
+    position: "relative",
+    padding: "16px",
+    background: "#fff",
+    borderRadius: "10px",
+    border: "1px solid #f0f0f0",
+    boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+  },
+  qrCorner: {
+    position: "absolute",
+    width: "14px",
+    height: "14px",
+    borderColor: "#111",
+    borderStyle: "solid",
+  },
+  downloadBtn: {
+    width: "100%",
+    padding: "12px",
+    background: "#111",
+    color: "#f5e642",
+    border: "none",
+    borderRadius: "8px",
+    fontSize: "14px",
+    fontWeight: "700",
+    cursor: "pointer",
+    letterSpacing: "0.02em",
+    fontFamily: "monospace",
+    transition: "transform 0.15s",
+    marginTop: "8px",
+  },
+};
