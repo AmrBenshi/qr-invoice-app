@@ -1,16 +1,59 @@
-# React + Vite
+# QR Invoice App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A client-side QR code generator for structured invoice data. The application turns user-entered fields into a QR code and supports exporting it as a PNG image.
 
-Currently, two official plugins are available:
+[Developer Portfolio](https://amr-benshi.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/amrbenshi)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Editable invoice data fields
+- Generate structured QR payloads from form values
+- Live QR code rendering with QRCodeCanvas
+- Download the generated QR code as a PNG
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+React 19 · Vite · JavaScript · qrcode.react · ESLint
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Project Structure
+
+- `src/App.jsx` — invoice fields, payload formatting, QR rendering, and download logic
+- `src/main.jsx` — application entry point
+- `src/App.css` and `src/index.css` — styling
+
+## Getting Started
+
+Install Node.js and npm using a version compatible with the project's dependencies.
+
+```bash
+git clone https://github.com/AmrBenshi/qr-invoice-app.git
+cd qr-invoice-app
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173 (or the URL printed by the development server).
+
+### Linting
+
+```bash
+npm run lint
+```
+
+### Production build
+
+```bash
+npm run build
+```
+
+## Project Status and Limitations
+
+This is a QR generation utility, not a validated tax-invoicing or payment system. Avoid encoding sensitive invoice or personal information in QR codes that will be shared publicly.
+
+The setup commands describe the repository's configured scripts; compatibility with current runtime versions and successful execution should be verified locally.
+
+## Author
+
+Maintained in the portfolio of **Amr Benshi** — Software Engineer / Full Stack Developer.
+
+[GitHub](https://github.com/AmrBenshi) · [Portfolio](https://amr-benshi.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/amrbenshi)
